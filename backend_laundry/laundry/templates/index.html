@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Wooshh Laundry — Admin</title>
+    <link rel="shortcut icon" href="images/favicon.ico">
+    <link rel="stylesheet" type="text/css" href="css/bootstrap.css" />
+    <link rel="stylesheet" type="text/css" href="css/font-awesome.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body { background: #f5f7fb; }
+        .topbar { padding:12px 0; background:white; border-bottom:1px solid #e6e9ef; }
+        .container-main{ padding:60px 15px 40px; max-width:1100px; margin:0 auto; }
+        .card-custom{ background:#fff; padding:22px; border-radius:12px; box-shadow:0 6px 20px rgba(2,6,23,0.06); margin-bottom:30px; }
+        .card-title{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+        .table thead th{ background:#007bff; color:#fff; }
+        .btn-primary{ background:#007bff; border:0; }
+        .btn-sm{ padding:4px 10px; }
+        .modal .form-group label{ font-weight:600; }
+        .footer{ margin-top:40px; background:#0d6efd; color:#fff; padding:30px 0; }
+        .small-muted{ color:#6c757d; }
+    </style>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+
+<!-- NAV / LOGO ONLY -->
+<div class="topbar">
+    <div class="container">
+        <a href="index.html"><img src="images/logo.png" height="60" alt="logo"></a>
+    </div>
+</div>
+
+<div class="container-main">
+
+    <!-- Karyawan -->
+    <div class="card-custom" id="card-karyawan">
+        <div class="card-title">
+            <h4>Tabel Karyawan</h4>
+            <div>
+                <button class="btn btn-primary" id="add-karyawan-btn"><i class="fa fa-plus"></i> Tambah Karyawan</button>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered" id="table-karyawan">
+                <thead>
+                    <tr><th>Nama</th><th>Umur</th><th>Alamat</th><th>Telepon</th><th>Aksi</th></tr>
+                </thead>
+                <tbody>
+                    <!-- rows loaded by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Customer -->
+    <div class="card-custom" id="card-customer">
+        <div class="card-title">
+            <h4>Tabel Customer</h4>
+            <div>
+                <button class="btn btn-primary" id="add-customer-btn"><i class="fa fa-plus"></i> Tambah Customer</button>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered" id="table-customer">
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Alamat</th>
+                        <th>Telepon</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Booking -->
+    <div class="card-custom" id="card-booking">
+        <div class="card-title">
+            <h4>Tabel Booking</h4>
+            <div>
+                <button class="btn btn-primary" id="add-booking-btn"><i class="fa fa-plus"></i> Tambah Booking</button>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered" id="table-booking">
+                <thead>
+                    <tr>
+                        <th>Kode</th>
+                        <th>Customer</th>
+                        <th>Layanan</th>
+                        <th>Status</th>
+                        <th>Harga</th>
+                        <th>Karyawan</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- FOOTER (kept from template style, simplified) -->
+        <footer id="footer" style="background:#0d6efd; color:#fff; padding:30px 0;">
+            <div class="container text-center">
+                <p class="small-muted" style="margin-top:8px; color:#fff;">
+                    © 2025 Wooshh Laundry by Rangga Yoga – All Rights Reserved
+                </p>
+            </div>
+        </footer>
+<!-- ====== MODALS (3 modals: karyawan, customer, booking) ====== -->
+
+<!-- Modal Karyawan -->
+<div class="modal fade" id="modalKaryawan" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="form-karyawan">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalKaryawanTitle">Tambah Karyawan</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span>&times;</span></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="karyawan-id">
+        <div class="form-group">
+            <label>Nama</label>
+            <input required class="form-control" id="karyawan-nama">
+        </div>
+        <div class="form-group">
+            <label>Umur</label>
+            <input required type="number" class="form-control" id="karyawan-umur">
+        </div>
+        <div class="form-group">
+            <label>Alamat</label>
+            <textarea required class="form-control" id="karyawan-alamat"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Telepon</label>
+            <input required class="form-control" id="karyawan-telepon">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+        <button type="submit" class="btn btn-primary" id="save-karyawan-btn">Simpan</button>
+      </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Customer -->
+<div class="modal fade" id="modalCustomer" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="form-customer">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalCustomerTitle">Tambah Customer</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span>&times;</span></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="customer-id">
+        <div class="form-group">
+            <label>Nama</label>
+            <input required class="form-control" id="customer-nama">
+        </div>
+        <div class="form-group">
+            <label>Alamat</label>
+            <textarea required class="form-control" id="customer-alamat"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Telepon</label>
+            <input required class="form-control" id="customer-telepon">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+        <button type="submit" class="btn btn-primary" id="save-customer-btn">Simpan</button>
+      </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Booking -->
+<div class="modal fade" id="modalBooking" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="form-booking">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalBookingTitle">Tambah Booking</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span>&times;</span></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="booking-id">
+        <div class="form-group">
+            <label>Kode</label>
+            <input required class="form-control" id="booking-kode">
+        </div>
+        <div class="form-group">
+            <label>Customer</label>
+            <select required class="form-control" id="booking-customer"></select>
+        </div>
+        <div class="form-group">
+            <label for="booking-layanan">Jenis Layanan</label>
+            <select id="booking-layanan" class="form-control" required>
+                <option value="">-- Pilih Layanan --</option>
+                <option value="Laundry Kiloan">Laundry Kiloan</option>
+                <option value="Cuci Setrika">Cuci Setrika</option>
+                <option value="Laundry Sepatu">Laundry Sepatu</option>
+                <option value="Laundry Tas">Laundry Tas</option>
+                <option value="Laundry Boneka">Laundry Boneka</option>
+                <option value="Laundry Sprei">Laundry Sprei</option>
+                <option value="Laundry Gorden">Laundry Gorden</option>
+                <option value="Laundry Stroller">Laundry Stroller</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="booking-status">Status Laundry</label>
+            <select id="booking-status" class="form-control" required>
+                <option value="">-- Pilih Status --</option>
+                <option value="Pesanan baru saja dibuat dan belum mulai dikerjakan.">Dalam Antrian</option>
+                <option value="Pakaian sedang dalam proses pencucian di mesin cuci.">Dicuci</option>
+                <option value="Pakaian sedang dikeringkan, baik dengan mesin pengering maupun dijemur.">Dikeringkan</option>
+                <option value="Pakaian yang sudah bersih dan rapi sedang dilipat dan dikemas, siap untuk diambil atau diantar.">Dikemas </option>
+                <option value="Pakaian sudah selesai dikemas dan menunggu pelanggan untuk mengambilnya.">Siap Diambil  </option>
+                <option value="Pakaian sedang dalam proses diantar ke alamat pelanggan">Dalam Pengiriman </option>
+                <option value="Pakaian telah berhasil diambil oleh pelanggan atau telah diantar dan diterima.">Diambil </option>
+                <option value="Pesanan dibatalkan oleh pelanggan atau pihak laundry. ">Dibatalkan </option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Harga</label>
+            <input required type="number" class="form-control" id="booking-harga">
+        </div>
+        <div class="form-group">
+            <label>Karyawan</label>
+            <select required class="form-control" id="booking-karyawan"></select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+        <button type="submit" class="btn btn-primary" id="save-booking-btn">Simpan</button>
+      </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script type='text/javascript' src='js/jqBootstrapValidation.js'></script>
+<script type="text/javascript" src="js/bootstrap.min.js"></script>
+<script src="js/jquery.min.js"></script>
+<script src="js/bootstrap.min.js"></script>
+<script>
+// === Configuration ===
+const API_BASE = 'http://localhost:8000/api/'; // adjust if your API path different
+function authHeaders(){
+    return {
+        'Content-Type':'application/json',
+        'Authorization': 'Token 7e551aeb46427b651df48d80748fbd46d68ba2fa'
+    };
+}
+
+// === Utility fetch wrapper ===
+async function api(url, method='GET', body=null){
+    const opts = { method, headers: authHeaders() };
+    if(body) opts.body = JSON.stringify(body);
+    const res = await fetch(url, opts);
+    if(!res.ok) {
+        let errorMsg = `${res.status} ${res.statusText}`;
+        try {
+            const txt = await res.text();
+            if(txt) errorMsg += '\n' + txt;
+        } catch(e) {}
+        throw new Error(errorMsg);
+    }
+    if(res.status === 204) return null;
+    const contentType = res.headers.get('content-type');
+    if(contentType && contentType.includes('application/json')) {
+        return res.json();
+    }
+    return res.text();
+}
+
+// === Load lists (karyawan & customer for dropdowns) ===
+async function loadLookups(){
+    try{
+        let customers = await api(API_BASE + 'customer/');
+        let karyawans = await api(API_BASE + 'karyawan/');
+        // Handle paginated responses
+        if(customers && customers.results) customers = customers.results;
+        if(karyawans && karyawans.results) karyawans = karyawans.results;
+        const cs = document.getElementById('booking-customer');
+        const ks = document.getElementById('booking-karyawan');
+        cs.innerHTML = '<option value="">-- Pilih Customer --</option>';
+        ks.innerHTML = '<option value="">-- Pilih Karyawan --</option>';
+        if(Array.isArray(customers)) {
+            customers.forEach(c => {
+                const opt = document.createElement('option'); opt.value = c.id; opt.textContent = c.nama; cs.appendChild(opt);
+            });
+        }
+        if(Array.isArray(karyawans)) {
+            karyawans.forEach(k => {
+                const opt = document.createElement('option'); opt.value = k.id; opt.textContent = k.nama; ks.appendChild(opt);
+            });
+        }
+    }catch(err){ console.error('Lookup load error', err); }
+}
+
+// === Load tables ===
+async function loadTables(){
+    try{
+        // Karyawan
+        const karyawanRows = document.querySelector('#table-karyawan tbody');
+        karyawanRows.innerHTML = '';
+        let karyawans = await api(API_BASE + 'karyawan/');
+        if(karyawans && karyawans.results) karyawans = karyawans.results;
+        if(Array.isArray(karyawans)) karyawans.forEach(k => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${escapeHtml(k.nama)}</td>
+                            <td>${k.umur}</td>
+                            <td>${escapeHtml(k.alamat)}</td>
+                            <td>${escapeHtml(k.telepon)}</td>
+                <td><button class="btn btn-warning btn-sm" data-action="edit-karyawan" data-id="${k.id}"><i class="fa fa-edit"></i></button>
+                <button class="btn btn-danger btn-sm" data-action="del-karyawan" data-id="${k.id}"><i class="fa fa-trash"></i></button></td>`;
+            karyawanRows.appendChild(tr);
+        });
+
+        // Customer
+        const customerRows = document.querySelector('#table-customer tbody');
+        customerRows.innerHTML = '';
+        let customers = await api(API_BASE + 'customer/');
+        if(customers && customers.results) customers = customers.results;
+        if(Array.isArray(customers)) customers.forEach(c => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${escapeHtml(c.nama)}</td>
+                            <td>${escapeHtml(c.alamat)}</td>
+                            <td>${escapeHtml(c.telepon)}</td>
+                <td><button class="btn btn-warning btn-sm" data-action="edit-customer" data-id="${c.id}"><i class="fa fa-edit"></i></button>
+                <button class="btn btn-danger btn-sm" data-action="del-customer" data-id="${c.id}"><i class="fa fa-trash"></i></button></td>`;
+            customerRows.appendChild(tr);
+        });
+
+        // Booking
+        const bookingRows = document.querySelector('#table-booking tbody');
+        bookingRows.innerHTML = '';
+        let bookings = await api(API_BASE + 'booking/');
+        if(bookings && bookings.results) bookings = bookings.results;
+        if(Array.isArray(bookings)) bookings.forEach(b => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td>${escapeHtml(b.kode)}</td>
+                            <td>${escapeHtml(b.customer && b.customer.nama ? b.customer.nama : b.customer)}</td>
+                            <td>${escapeHtml(b.layanan)}</td><td>${escapeHtml(b.status)}</td>
+                            <td>${b.harga}</td>
+                            <td>${escapeHtml(b.karyawan && b.karyawan.nama ? b.karyawan.nama : (b.karyawan))}</td>
+                <td><button class="btn btn-warning btn-sm" data-action="edit-booking" data-id="${b.id}"><i class="fa fa-edit"></i></button>
+                <button class="btn btn-danger btn-sm" data-action="del-booking" data-id="${b.id}"><i class="fa fa-trash"></i></button></td>`;
+            bookingRows.appendChild(tr);
+        });
+
+    }catch(err){ console.error('Load tables error', err); }
+}
+
+// === Escape helper ===
+function escapeHtml(s){ if(s==null) return ''; return String(s).replace(/[&<>\"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','\\':'\\\\','"':'&quot;'}[c]; }); }
+
+// === Event bindings for add buttons ===
+$('#add-karyawan-btn').on('click', ()=>{ resetKaryawanForm(); $('#modalKaryawanTitle').text('Tambah Karyawan'); $('#modalKaryawan').modal('show'); });
+$('#add-customer-btn').on('click', ()=>{ resetCustomerForm(); $('#modalCustomerTitle').text('Tambah Customer'); $('#modalCustomer').modal('show'); });
+$('#add-booking-btn').on('click', async ()=>{ await loadLookups(); resetBookingForm(); $('#modalBookingTitle').text('Tambah Booking'); $('#modalBooking').modal('show'); });
+
+// === Reset forms ===
+function resetKaryawanForm(){ 
+    document.getElementById('karyawan-id').value=''; 
+    document.getElementById('karyawan-nama').value=''; 
+    document.getElementById('karyawan-umur').value=''; 
+    document.getElementById('karyawan-alamat').value=''; 
+    document.getElementById('karyawan-telepon').value=''; }
+function resetCustomerForm(){ 
+    document.getElementById('customer-id').value=''; 
+    document.getElementById('customer-nama').value=''; 
+    document.getElementById('customer-alamat').value=''; 
+    document.getElementById('customer-telepon').value=''; }
+function resetBookingForm(){ 
+    document.getElementById('booking-id').value=''; 
+    document.getElementById('booking-kode').value=''; 
+    document.getElementById('booking-kode').removeAttribute('readonly');
+    document.getElementById('booking-layanan').value=''; 
+    document.getElementById('booking-status').value=''; 
+    document.getElementById('booking-harga').value=''; 
+    document.getElementById('booking-customer').value=''; 
+    document.getElementById('booking-karyawan').value=''; }
+
+async function generateKode() {
+    try {
+        let data = await api(API_BASE + 'booking/');
+        if(data && data.results) data = data.results;
+
+        let lastKode = "TRX000";
+
+        if (Array.isArray(data) && data.length > 0) {
+            // Ambil kode terakhir
+            lastKode = data[data.length - 1].kode;
+        }
+
+        let num = parseInt(lastKode.replace("TRX", "")) + 1;
+        let newKode = "TRX" + String(num).padStart(3, "0");
+
+        document.getElementById('booking-kode').value = newKode;
+
+    } catch (err) {
+        console.error("Gagal generate kode otomatis", err);
+        document.getElementById('booking-kode').value = "TRX001";
+    }
+}
+
+// === Table action delegation (edit / delete) ===
+document.addEventListener('click', async function(e){
+    const btn = e.target.closest('button'); if(!btn) return;
+    const action = btn.getAttribute('data-action'); if(!action) return;
+    const id = btn.getAttribute('data-id');
+
+    if(action === 'edit-karyawan'){
+        try{ const k = await api(API_BASE + 'karyawan/' + id + '/');
+            document.getElementById('karyawan-id').value = k.id; 
+            document.getElementById('karyawan-nama').value = k.nama; 
+            document.getElementById('karyawan-umur').value = k.umur; 
+            document.getElementById('karyawan-alamat').value = k.alamat; 
+            document.getElementById('karyawan-telepon').value = k.telepon;
+            $('#modalKaryawanTitle').text('Edit Karyawan'); $('#modalKaryawan').modal('show');
+        }catch(err){ Swal.fire({
+  icon: 'info',
+  text: 'Gagal ambil data karyawan: '+err.message
+}); }
+    }
+    if(action === 'del-karyawan'){
+        const ok = await Swal.fire({
+        title: "Hapus Karyawan?",
+        text: "Data karyawan tidak bisa dikembalikan!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Ya, hapus",
+        cancelButtonText: "Batal"
+    }).then(r => r.isConfirmed);
+
+    if(!ok) return;
+        try{ await api(API_BASE + 'karyawan/' + id + '/', 'DELETE'); await loadTables(); }catch(err){ Swal.fire({
+  icon: 'info',
+  text: 'Gagal hapus: '+err.message
+}); }
+    }
+
+    if(action === 'edit-customer'){
+        try{ const c = await api(API_BASE + 'customer/' + id + '/');
+            document.getElementById('customer-id').value = c.id; 
+            document.getElementById('customer-nama').value = c.nama; 
+            document.getElementById('customer-alamat').value = c.alamat; 
+            document.getElementById('customer-telepon').value = c.telepon;
+            $('#modalCustomerTitle').text('Edit Customer'); $('#modalCustomer').modal('show');
+        }catch(err){ Swal.fire({
+  icon: 'info',
+  text: 'Gagal ambil data customer: '+err.message
+}); }
+    }
+    if(action === 'del-customer'){
+        const ok = await Swal.fire({
+        title: "Hapus Customer?",
+        text: "Data customer tidak bisa dikembalikan!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Ya, hapus",
+        cancelButtonText: "Batal"
+    }).then(r => r.isConfirmed);
+
+    if(!ok) return;
+        try{ await api(API_BASE + 'customer/' + id + '/', 'DELETE'); await loadTables(); }catch(err){ Swal.fire({
+  icon: 'info',
+  text: 'Gagal hapus: '+err.message
+}); }
+    }
+
+    if(action === 'edit-booking'){
+        try{ const b = await api(API_BASE + 'booking/' + id + '/'); await loadLookups();
+            document.getElementById('booking-id').value = b.id; 
+            document.getElementById('booking-kode').value = b.kode; 
+            document.getElementById('booking-kode').setAttribute('readonly', true);
+            document.getElementById('booking-layanan').value = b.layanan; 
+            document.getElementById('booking-status').value = b.status; 
+            document.getElementById('booking-harga').value = b.harga;
+            if(b.customer && b.customer.id) 
+                document.getElementById('booking-customer').value = 
+                    b.customer && b.customer.id ? b.customer.id : "";
+            if(b.karyawan && b.karyawan.id) 
+                document.getElementById('booking-karyawan').value = 
+                    b.karyawan && b.karyawan.id ? b.karyawan.id : "";
+            $('#modalBookingTitle').text('Edit Booking'); $('#modalBooking').modal('show');
+        }catch(err){ Swal.fire({
+  icon: 'info',
+  text: 'Gagal ambil data booking: '+err.message
+}); }
+    }
+    if(action === 'del-booking'){
+        const ok = await Swal.fire({
+        title: "Hapus Booking?",
+        text: "Data booking tidak bisa dikembalikan!",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Ya, hapus",
+        cancelButtonText: "Batal"
+    }).then(r => r.isConfirmed);
+
+    if(!ok) return;
+        try{ await api(API_BASE + 'booking/' + id + '/', 'DELETE'); await loadTables(); }catch(err){ Swal.fire({
+  icon: 'info',
+  text: 'Gagal hapus: '+err.message
+}); }
+    }
+});
+
+// === Form submissions ===
+$('#form-karyawan').on('submit', async function(e){ e.preventDefault();
+    const id = document.getElementById('karyawan-id').value; 
+    const payload = { 
+        nama: document.getElementById('karyawan-nama').value, 
+        umur: Number(document.getElementById('karyawan-umur').value), 
+        alamat: document.getElementById('karyawan-alamat').value, 
+        telepon: document.getElementById('karyawan-telepon').value 
+    };
+    try{
+        if(id){
+            await api(API_BASE + 'karyawan/' + id + '/', 'PUT', payload);
+            Swal.fire("Berhasil!", "Data karyawan berhasil diperbarui.", "success");
+        } else {
+            await api(API_BASE + 'karyawan/', 'POST', payload);
+            Swal.fire("Berhasil!", "Karyawan baru berhasil ditambahkan.", "success");
+        }
+
+        $('#modalKaryawan').modal('hide');
+        await loadTables();
+    }catch(err){ Swal.fire({
+  icon: 'info',
+  text: 'Gagal simpan karyawan: '+err.message
+}); }
+});
+
+$('#form-customer').on('submit', async function(e){ e.preventDefault();
+    const id = document.getElementById('customer-id').value; 
+    const payload = { 
+        nama: document.getElementById('customer-nama').value, 
+        alamat: document.getElementById('customer-alamat').value, 
+        telepon: document.getElementById('customer-telepon').value 
+    };
+    try{
+       if(id){
+            await api(API_BASE + 'customer/' + id + '/', 'PUT', payload);
+            Swal.fire("Berhasil!", "Data customer berhasil diperbarui.", "success");
+        } else {
+            await api(API_BASE + 'customer/', 'POST', payload);
+            Swal.fire("Berhasil!", "Customer baru berhasil ditambahkan.", "success");
+        }
+
+        $('#modalCustomer').modal('hide');
+        await loadTables();
+
+    }catch(err){ Swal.fire({
+  icon: 'info',
+  text: 'Gagal simpan customer: '+err.message
+}); }
+});
+
+$('#form-booking').on('submit', async function(e){
+    e.preventDefault();
+
+    const payload = {
+        kode: document.getElementById('booking-kode').value,
+        customer_id: Number(document.getElementById('booking-customer').value),
+        layanan: document.getElementById('booking-layanan').value,
+        status: document.getElementById('booking-status').value,
+        harga: Number(document.getElementById('booking-harga').value),
+        karyawan_id: Number(document.getElementById('booking-karyawan').value)
+    };
+
+    // VALIDASI WAJIB
+    if(!payload.customer_id){
+    Swal.fire("Error", "Customer belum dipilih!", "error");
+    return;
+    }
+    if(!payload.karyawan_id){
+        Swal.fire("Error", "Karyawan belum dipilih!", "error");
+        return;
+    }
+
+
+    try{
+        const id = document.getElementById('booking-id').value;
+
+        if(id){
+            await api(API_BASE + 'booking/' + id + '/', 'PUT', payload);
+            Swal.fire("Berhasil!", "Data booking berhasil diperbarui.", "success");
+        } else {
+            await api(API_BASE + 'booking/', 'POST', payload);
+            Swal.fire("Berhasil!", "Booking baru berhasil ditambahkan.", "success");
+        }
+
+        $('#modalBooking').modal('hide');
+        await loadTables();
+
+
+    }catch(err){
+        Swal.fire({
+            icon: 'error',
+            title: 'Gagal simpan booking',
+            text: err.message
+        });
+    }
+});
+$('#add-booking-btn').on('click', async () => {
+    await loadLookups();
+    resetBookingForm();
+    await generateKode();  // 🔥 kode otomatis muncul di field
+    $('#modalBookingTitle').text('Tambah Booking');
+    $('#modalBooking').modal('show');
+});
+// === Init ===
+(async function init(){
+    try{ await loadTables(); }catch(e){ console.error(e); }
+})();
+
+</script>
+</body>
+</html>
